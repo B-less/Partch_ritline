@@ -1,0 +1,133 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+config/name="RIFTLINE"
+config/version="0.4"
+config/icon="res://icon.svg"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "Mobile")
+
+[autoload]
+
+ErrorLog="*res://game/ui/error_log.gd"
+
+[display]
+window/handheld/orientation=4
+window/stretch/mode="canvas_items"
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+occlusion_culling/use_occlusion_culling=true
+
+shader_compiler/shader_cache/enabled=false
+
+rendering_device/fallback_to_opengl3=true
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+rl_detail={
+"type": "float",
+"value": 1.0
+}
+
+rl_lite_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+rl_lite_sun_col={
+"type": "color",
+"value": Color(1, 1, 1, 1)
+}
+rl_lite_amb={
+"type": "color",
+"value": Color(0.5, 0.5, 0.5, 1)
+}
+
+rl_bake_on={
+"type": "float",
+"value": 0.0
+}
+rl_bake_dark={
+"type": "float",
+"value": 0.45
+}
+rl_bake_ao={
+"type": "float",
+"value": 1.0
+}
+rl_bake_fade={
+"type": "float",
+"value": 0.0
+}
+rl_bake_sun={
+"type": "sampler2D",
+"value": ""
+}
+rl_bake_sun_o={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+rl_bake_sun_r={
+"type": "vec3",
+"value": Vector3(1, 0, 0)
+}
+rl_bake_sun_u={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+rl_bake_sun_f={
+"type": "vec3",
+"value": Vector3(0, 0, -1)
+}
+rl_bake_sun_dim={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+rl_bake_height={
+"type": "sampler2D",
+"value": ""
+}
+rl_bake_lut_on={
+"type": "float",
+"value": 1.0
+}
+rl_bake_cheap={
+"type": "float",
+"value": 0.0
+}
+rl_bake_mask={
+"type": "sampler2D",
+"value": ""
+}
+rl_bake_srgb={
+"type": "float",
+"value": 0.0
+}
+rl_bake_lut={
+"type": "sampler2D",
+"value": ""
+}
+rl_bake_h_o={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+rl_bake_h_dim={
+"type": "vec4",
+"value": Vector4(1, 0, 1, 1)
+}
+
+[navigation]
+
+world/map_use_async_iterations=false
+world/region_use_async_iterations=false
+
+[physics]
+
+common/max_physics_steps_per_frame=3
