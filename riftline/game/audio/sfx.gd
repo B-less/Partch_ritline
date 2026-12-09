@@ -407,23 +407,30 @@ func _build_library() -> void:
 		{"type": "sine", "decay": 0.08, "gain": 0.5, "freq": 1100.0, "freq_end": 1700.0},
 		{"type": "sine", "start": 0.06, "decay": 0.08, "gain": 0.35, "freq": 1700.0},
 	])
-	# Evo guns: spirit summon (rising shimmer), roar, kill chime and level-up fanfare.
+	# Evo guns: spirit summon (rising shimmer), heavy roar, kill chime, stage evolve and level-up fanfare.
 	_lib["evo_summon"] = _synth(1.4, [
-		{"type": "noise", "attack": 0.35, "decay": 0.25, "gain": 0.35, "lp": 600.0, "lp_end": 6000.0, "hp": 300.0},
-		{"type": "sine", "attack": 0.3, "decay": 0.3, "gain": 0.3, "freq": 220.0, "freq_end": 880.0},
-		{"type": "sine", "start": 0.15, "attack": 0.25, "decay": 0.3, "gain": 0.2, "freq": 330.0, "freq_end": 1320.0},
-		{"type": "sine", "start": 0.55, "decay": 0.25, "gain": 0.25, "freq": 1760.0},
+		{"type": "noise", "attack": 0.3, "decay": 0.25, "gain": 0.4, "lp": 700.0, "lp_end": 6500.0, "hp": 250.0},
+		{"type": "sine", "attack": 0.25, "decay": 0.32, "gain": 0.38, "freq": 190.0, "freq_end": 880.0},
+		{"type": "sine", "start": 0.12, "attack": 0.22, "decay": 0.32, "gain": 0.25, "freq": 330.0, "freq_end": 1320.0},
+		{"type": "sine", "start": 0.5, "decay": 0.28, "gain": 0.28, "freq": 1760.0},
 	])
-	_lib["evo_roar"] = _synth(1.2, [
-		{"type": "noise", "attack": 0.06, "hold": 0.25, "decay": 0.2, "gain": 0.7, "lp": 900.0, "lp_end": 300.0},
-		{"type": "sine", "attack": 0.05, "hold": 0.2, "decay": 0.2, "gain": 0.6, "freq": 140.0, "freq_end": 70.0},
-		{"type": "sine", "attack": 0.05, "hold": 0.2, "decay": 0.2, "gain": 0.3, "freq": 210.0, "freq_end": 95.0},
+	_lib["evo_roar"] = _synth(1.3, [
+		{"type": "noise", "attack": 0.04, "hold": 0.28, "decay": 0.24, "gain": 0.8, "lp": 1100.0, "lp_end": 260.0},
+		{"type": "sine", "attack": 0.03, "hold": 0.25, "decay": 0.26, "gain": 0.72, "freq": 130.0, "freq_end": 54.0},
+		{"type": "sine", "attack": 0.04, "hold": 0.22, "decay": 0.24, "gain": 0.38, "freq": 210.0, "freq_end": 88.0},
 	])
-	_lib["evo_kill"] = _synth(0.9, [
-		{"type": "sine", "decay": 0.12, "gain": 0.45, "freq": 880.0, "freq_end": 1320.0},
-		{"type": "sine", "start": 0.07, "decay": 0.16, "gain": 0.4, "freq": 1320.0, "freq_end": 1760.0},
-		{"type": "sine", "start": 0.14, "decay": 0.25, "gain": 0.35, "freq": 2640.0},
-		{"type": "noise", "attack": 0.02, "decay": 0.18, "gain": 0.3, "lp": 5000.0, "lp_end": 1200.0, "hp": 800.0},
+	_lib["evo_kill"] = _synth(0.95, [
+		{"type": "sine", "decay": 0.12, "gain": 0.55, "freq": 110.0, "freq_end": 55.0},
+		{"type": "sine", "decay": 0.12, "gain": 0.48, "freq": 880.0, "freq_end": 1320.0},
+		{"type": "sine", "start": 0.07, "decay": 0.16, "gain": 0.42, "freq": 1320.0, "freq_end": 1760.0},
+		{"type": "sine", "start": 0.14, "decay": 0.28, "gain": 0.38, "freq": 2640.0},
+		{"type": "noise", "attack": 0.015, "decay": 0.22, "gain": 0.35, "lp": 5400.0, "lp_end": 1100.0, "hp": 700.0},
+	])
+	_lib["evo_evolve"] = _synth(1.1, [
+		{"type": "sine", "decay": 0.18, "gain": 0.6, "freq": 95.0, "freq_end": 48.0},
+		{"type": "sine", "attack": 0.04, "decay": 0.24, "gain": 0.42, "freq": 440.0, "freq_end": 880.0},
+		{"type": "sine", "start": 0.1, "decay": 0.32, "gain": 0.38, "freq": 660.0, "freq_end": 1320.0},
+		{"type": "noise", "attack": 0.02, "decay": 0.28, "gain": 0.35, "lp": 6500.0, "hp": 1200.0},
 	])
 	_lib["evo_level"] = _synth(1.3, [
 		{"type": "sine", "decay": 0.15, "gain": 0.4, "freq": 523.0},

@@ -23,13 +23,22 @@ var _bursts: Array[CPUParticles3D] = []
 var _burst_next: int = 0
 var _big: Array[CPUParticles3D] = []
 var _big_next: int = 0
+var _pillars: Array[Dictionary] = []
+var _pillar_next: int = 0
+var _rings: Array[Dictionary] = []
+var _ring_next: int = 0
 var _spirits: Array[Dictionary] = []
 var _banner_layer: CanvasLayer
 var _banner: Label
 var _banner_sub: Label
+var _banner_bar_top: ColorRect
+var _banner_bar_bot: ColorRect
+var _banner_style: StyleBoxFlat
 var _banner_t: float = 10.0
 
 static var _soft: GradientTexture2D
+static var _ring_tex: ImageTexture
+static var _pillar_tex: GradientTexture2D
 
 
 # ==============================================================================
@@ -235,6 +244,38 @@ static func make_trail(gun: String, length: float) -> CPUParticles3D:
 # World effects
 # ==============================================================================
 
+static func _ring_texture() -> ImageTexture:
+	if _ring_tex == null:
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var p := Vector2(x - 31.5, y - 31.5) / 31.5
+				var r := p.length()
+				var ring := exp(-pow((r - 0.72) * 8.5, 2.0))
+				var inner := exp(-pow((r - 0.42) * 12.0, 2.0)) * 0.45
+				var a := clampf((ring + inner) * (1.0 - smoothstep(0.92, 1.0, r)), 0.0, 1.0)
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+		_ring_tex = ImageTexture.create_from_image(img)
+	return _ring_tex
+
+
+static func _pillar_texture() -> GradientTexture2D:
+	if _pillar_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0.0))
+		g.add_point(0.18, Color(1, 1, 1, 0.95))
+		g.add_point(0.55, Color(1, 1, 1, 0.45))
+		g.set_color(1, Color(1, 1, 1, 0.0))
+		_pillar_tex = GradientTexture2D.new()
+		_pillar_tex.gradient = g
+		_pillar_tex.fill = GradientTexture2D.FILL_LINEAR
+		_pillar_tex.fill_from = Vector2(0.5, 1.0)
+		_pillar_tex.fill_to = Vector2(0.5, 0.0)
+		_pillar_tex.width = 16
+		_pillar_tex.height = 64
+	return _pillar_tex
+
+
 func _ready() -> void:
 	for i in 12:
 		var mi := MeshInstance3D.new()
@@ -253,8 +294,46 @@ func _ready() -> void:
 		_tracers.append({"mi": mi, "mat": m, "t": 10.0, "col": Color.WHITE})
 	for i in 6:
 		_bursts.append(_make_burst(16, 0.4, 0.018))
-	for i in 3:
-		_big.append(_make_burst(70, 0.9, 0.05))
+	for i in 4:
+		_big.append(_make_burst(85, 1.05, 0.055))
+	for i in 4:
+		var pi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.55
+		cm.bottom_radius = 0.24
+		cm.height = 5.4
+		cm.radial_segments = 16
+		cm.cap_top = false
+		cm.cap_bottom = false
+		pi.mesh = cm
+		var pm := StandardMaterial3D.new()
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		pm.albedo_texture = _pillar_texture()
+		pm.disable_receive_shadows = true
+		pi.material_override = pm
+		pi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pi.visible = false
+		add_child(pi)
+		_pillars.append({"mi": pi, "mat": pm, "t": 10.0, "col": Color.WHITE, "base": Vector3.ZERO})
+		var ri := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(1.0, 1.0)
+		ri.mesh = qm
+		var rm := StandardMaterial3D.new()
+		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		rm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		rm.albedo_texture = _ring_texture()
+		rm.disable_receive_shadows = true
+		ri.material_override = rm
+		ri.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ri.visible = false
+		add_child(ri)
+		_rings.append({"mi": ri, "mat": rm, "t": 10.0, "col": Color.WHITE})
 	_build_banner()
 
 
@@ -290,7 +369,7 @@ func tracer(from: Vector3, to: Vector3, gun: String) -> void:
 	var dir := (to - from) / dist
 	var up := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
 	var b := Basis.looking_at(dir, up)
-	mi.global_transform = Transform3D(b.scaled(Vector3(0.012, 0.012, dist)), from + dir * dist * 0.5)
+	mi.global_transform = Transform3D(b.scaled(Vector3(0.017, 0.017, dist)), from + dir * dist * 0.5)
 	mi.visible = true
 	d["t"] = 0.0
 	d["col"] = (Evo.theme(gun)["b"] as Color)
@@ -368,9 +447,9 @@ func moment_sound(gun: String) -> String:
 	return "evo_frost"
 
 
-## Evo kill: a burst of the gun's colours, the spirit animal rising from the
-## body (level 6+), the banner and a sound.
-func kill(pos: Vector3, gun: String, level: int, headshot: bool) -> void:
+## Evo kill finisher: twin energy bursts, 3D vortex pillar + shockwave ground ring,
+## towering spirit beast (level 6+), Blood Strike banner, and kill chime.
+func kill(pos: Vector3, gun: String, level: int, headshot: bool, streak: int = 0) -> void:
 	if level < 5 or not Evo.is_evo(gun):
 		return
 	var th := Evo.theme(gun)
@@ -378,11 +457,35 @@ func kill(pos: Vector3, gun: String, level: int, headshot: bool) -> void:
 	_big_next = (_big_next + 1) % _big.size()
 	_reset_burst(p)
 	p.spread = 180.0
-	p.gravity = Vector3(0, 1.2, 0)
+	p.gravity = Vector3(0, 1.8, 0)
 	_fire_burst(p, pos, Vector3.UP, gun)
+	# Erupt 3D energy vortex pillar + ground shockwave ring.
+	var col_a: Color = th["a"]
+	var col_b: Color = th["b"]
+	var pd: Dictionary = _pillars[_pillar_next]
+	_pillar_next = (_pillar_next + 1) % _pillars.size()
+	var pm: MeshInstance3D = pd["mi"]
+	pm.global_position = pos + Vector3(0.0, 1.4, 0.0)
+	pm.scale = Vector3(0.85, 0.1, 0.85)
+	pm.visible = true
+	pd["t"] = 0.0
+	pd["col"] = col_a.lerp(col_b, 0.35)
+	pd["base"] = pos
+	var rd: Dictionary = _rings[_ring_next]
+	_ring_next = (_ring_next + 1) % _rings.size()
+	var rm: MeshInstance3D = rd["mi"]
+	rm.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90.0), 0.0, 0.0)), pos + Vector3(0.0, -0.82, 0.0))
+	rm.visible = true
+	rd["t"] = 0.0
+	rd["col"] = col_b
 	if level >= 6:
-		summon_world(pos, gun, 2.4, 1.9)
-	banner(String(th["name"]), "EVO HEADSHOT" if headshot else "EVO KILL", th["a"])
+		summon_world(pos, gun, 3.1, 2.2)
+	var sub := "EVO HEADSHOT" if headshot else "EVO ELIMINATION"
+	if streak >= 4:
+		sub += "   •   %dX OVERDRIVE" % streak
+	elif streak >= 2:
+		sub += "   •   %dX STREAK" % streak
+	banner(String(th["name"]), sub, col_a)
 	if sfx != null:
 		sfx.play("evo_kill", -2.0, 0.04)
 
@@ -417,6 +520,12 @@ func clear() -> void:
 	for d: Dictionary in _tracers:
 		(d["mi"] as MeshInstance3D).visible = false
 		d["t"] = 10.0
+	for pd: Dictionary in _pillars:
+		(pd["mi"] as MeshInstance3D).visible = false
+		pd["t"] = 10.0
+	for rd: Dictionary in _rings:
+		(rd["mi"] as MeshInstance3D).visible = false
+		rd["t"] = 10.0
 	for p in _bursts + _big:
 		p.emitting = false
 	_banner_t = 10.0
@@ -425,8 +534,12 @@ func clear() -> void:
 func banner(title: String, sub: String, col: Color) -> void:
 	_banner.text = title
 	_banner_sub.text = sub
-	_banner.add_theme_color_override("font_color", col.lightened(0.25))
-	_banner.add_theme_color_override("font_outline_color", col.darkened(0.6))
+	var light := col.lightened(0.32)
+	_banner.add_theme_color_override("font_color", light)
+	_banner.add_theme_color_override("font_outline_color", col.darkened(0.65))
+	_banner_bar_top.color = light
+	_banner_bar_bot.color = col
+	_banner_style.border_color = light
 	_banner_t = 0.0
 
 
@@ -434,28 +547,76 @@ func _build_banner() -> void:
 	_banner_layer = CanvasLayer.new()
 	_banner_layer.layer = 24
 	add_child(_banner_layer)
+	var wrap := PanelContainer.new()
+	wrap.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	wrap.offset_left = -280.0
+	wrap.offset_right = 280.0
+	wrap.offset_top = 86.0
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_style = StyleBoxFlat.new()
+	_banner_style.bg_color = Color(0.04, 0.05, 0.075, 0.86)
+	_banner_style.border_width_left = 5
+	_banner_style.border_width_right = 5
+	_banner_style.border_color = Color(0.4, 0.85, 1.0)
+	_banner_style.corner_radius_top_left = 4
+	_banner_style.corner_radius_top_right = 4
+	_banner_style.corner_radius_bottom_left = 4
+	_banner_style.corner_radius_bottom_right = 4
+	_banner_style.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+	_banner_style.shadow_size = 10
+	wrap.add_theme_stylebox_override("panel", _banner_style)
+	_banner_layer.add_child(wrap)
+
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	box.offset_left = -400.0
-	box.offset_right = 400.0
-	box.offset_top = 96.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", -4)
-	_banner_layer.add_child(box)
+	box.add_theme_constant_override("separation", 2)
+	wrap.add_child(box)
+
+	_banner_bar_top = ColorRect.new()
+	_banner_bar_top.custom_minimum_size = Vector2(0, 3)
+	_banner_bar_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_banner_bar_top)
+
+	var pad := MarginContainer.new()
+	pad.add_theme_constant_override("margin_top", 6)
+	pad.add_theme_constant_override("margin_bottom", 6)
+	pad.add_theme_constant_override("margin_left", 18)
+	pad.add_theme_constant_override("margin_right", 18)
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(pad)
+
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", -3)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(inner)
+
+	var font_res := load("res://assets/fonts/Rajdhani-Bold.ttf")
 	_banner = Label.new()
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.add_theme_font_size_override("font_size", 40)
-	_banner.add_theme_constant_override("outline_size", 10)
-	box.add_child(_banner)
+	if font_res is Font:
+		_banner.add_theme_font_override("font", font_res)
+	_banner.add_theme_font_size_override("font_size", 36)
+	_banner.add_theme_constant_override("outline_size", 8)
+	inner.add_child(_banner)
+
 	_banner_sub = Label.new()
 	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_sub.add_theme_font_size_override("font_size", 20)
-	_banner_sub.add_theme_constant_override("outline_size", 6)
-	_banner_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	box.add_child(_banner_sub)
-	box.pivot_offset = Vector2(400, 30)
-	box.modulate.a = 0.0
-	_banner.set_meta("box", box)
+	if font_res is Font:
+		_banner_sub.add_theme_font_override("font", font_res)
+	_banner_sub.add_theme_font_size_override("font_size", 18)
+	_banner_sub.add_theme_constant_override("outline_size", 5)
+	_banner_sub.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
+	_banner_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	inner.add_child(_banner_sub)
+
+	_banner_bar_bot = ColorRect.new()
+	_banner_bar_bot.custom_minimum_size = Vector2(0, 2)
+	_banner_bar_bot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_banner_bar_bot)
+
+	wrap.pivot_offset = Vector2(280, 40)
+	wrap.modulate.a = 0.0
+	_banner.set_meta("box", wrap)
 
 
 func _process(delta: float) -> void:
@@ -471,20 +632,55 @@ func _process_body(delta: float) -> void:
 			continue
 		t += delta
 		d["t"] = t
-		var a := clampf(1.0 - t / 0.14, 0.0, 1.0)
+		var a := clampf(1.0 - t / 0.17, 0.0, 1.0)
 		var c: Color = d["col"]
 		(d["mat"] as StandardMaterial3D).albedo_color = Color(c.r, c.g, c.b, a)
 		if a <= 0.0:
 			(d["mi"] as MeshInstance3D).visible = false
 			d["t"] = 10.0
+	for pd: Dictionary in _pillars:
+		var pt: float = pd["t"]
+		if pt > 2.0:
+			continue
+		pt += delta
+		pd["t"] = pt
+		var pm: MeshInstance3D = pd["mi"]
+		var u := clampf(pt / 1.15, 0.0, 1.0)
+		var sy := 0.2 + 1.35 * (1.0 - pow(1.0 - minf(1.0, pt / 0.35), 3.0))
+		var sx := 0.9 + u * 0.85
+		pm.scale = Vector3(sx, sy, sx)
+		pm.rotate_y(delta * 2.2)
+		var base: Vector3 = pd["base"]
+		pm.global_position = base + Vector3(0.0, sy * 2.2 - 0.5, 0.0)
+		var pa := clampf(1.0 - pt / 1.15, 0.0, 1.0)
+		var pc: Color = pd["col"]
+		(pd["mat"] as StandardMaterial3D).albedo_color = Color(pc.r, pc.g, pc.b, pa * 0.78)
+		if u >= 1.0:
+			pm.visible = false
+			pd["t"] = 10.0
+	for rd: Dictionary in _rings:
+		var rt: float = rd["t"]
+		if rt > 2.0:
+			continue
+		rt += delta
+		rd["t"] = rt
+		var rm: MeshInstance3D = rd["mi"]
+		var ru := clampf(rt / 0.72, 0.0, 1.0)
+		var rs := 0.4 + 4.2 * (1.0 - pow(1.0 - ru, 2.5))
+		rm.scale = Vector3(rs, rs, rs)
+		var rc: Color = rd["col"]
+		(rd["mat"] as StandardMaterial3D).albedo_color = Color(rc.r, rc.g, rc.b, (1.0 - ru) * 0.9)
+		if ru >= 1.0:
+			rm.visible = false
+			rd["t"] = 10.0
 	_update_spirits(delta)
-	# Banner: pop in, hold, fade.
+	# Blood Strike banner: punchy slam in, brief neon hold, crisp fade.
 	var box: Control = _banner.get_meta("box")
 	if _banner_t < 3.0:
 		_banner_t += delta
-		var a := clampf(_banner_t / 0.12, 0.0, 1.0) * clampf((2.0 - _banner_t) / 0.4, 0.0, 1.0)
+		var a := clampf(_banner_t / 0.1, 0.0, 1.0) * clampf((2.2 - _banner_t) / 0.4, 0.0, 1.0)
 		box.modulate.a = a
-		var s := 1.0 + 0.35 * exp(-_banner_t * 12.0)
+		var s := 1.0 + 0.38 * exp(-_banner_t * 14.0)
 		box.scale = Vector2(s, s)
 	else:
 		box.modulate.a = 0.0

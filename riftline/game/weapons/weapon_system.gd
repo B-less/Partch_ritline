@@ -415,7 +415,7 @@ func _apply_evo(w: Dictionary) -> void:
 		fm.albedo_color = col
 	if lv <= 0 or mesh == null:
 		return
-	EvoKit.set_kills(w.get("evo_kit"), int(w.get("evo_kills", 0)), false)
+	EvoKit.set_kills(w.get("evo_kit"), int(w.get("evo_kills", 0)), false, _evo_tier_tag(_evo_streak))
 	if lv >= 4:
 		var aabb := mesh.get_aabb()
 		var trail := EvoFx.make_trail(id, aabb.size.z)
@@ -426,20 +426,40 @@ func _apply_evo(w: Dictionary) -> void:
 		w["clips"]["evo_inspect"] = Clips.evo_inspect(def["profile"], id)
 
 
-## An enemy died to your gun: Evo kill effects (level 5+) & counter/streak (level 1+).
+static func _evo_tier_tag(streak: int) -> String:
+	if streak >= 4:
+		return "OVERDRIVE"
+	if streak >= 2:
+		return "CHARGED"
+	return "EVO"
+
+
+## An enemy died to your gun: Evo kill effects (level 5+), 3-stage evolution & counter/streak (level 1+).
 func evo_kill(pos: Vector3, headshot: bool) -> void:
 	var lv := evo_level()
 	if lv <= 0:
 		return
 	var w := current()
+	var id := String(w["def"]["id"])
 	var total := int(w.get("evo_kills", 0)) + 1
 	w["evo_kills"] = total
 	_evo_streak += 1
-	EvoKit.set_kills(w.get("evo_kit"), total, true)
+	EvoKit.set_kills(w.get("evo_kit"), total, true, _evo_tier_tag(_evo_streak))
 	_evo_surge = 1.0
+	if lv >= 3 and (_evo_streak == 2 or _evo_streak == 4):
+		_play_sound("evo_evolve", -2.0 if _evo_streak == 4 else -3.5)
+		var mz: Node3D = (w["model"]["markers"] as Dictionary).get("muzzle")
+		if mz != null:
+			_evo_moment(mz, _evo_streak == 4, true)
+		if _evo_streak == 4 and lv >= 6:
+			_evo_summon()
+		if lv < 5 and evo_fx != null:
+			var th := Evo.theme(id)
+			var stage_sub := "STAGE III // ETERNAL OVERDRIVE" if _evo_streak == 4 else "STAGE II // CHARGED"
+			evo_fx.banner(String(th["name"]), stage_sub, th["a"])
 	if lv < 5 or evo_fx == null:
 		return
-	evo_fx.kill(pos, String(w["def"]["id"]), lv, headshot)
+	evo_fx.kill(pos, id, lv, headshot, _evo_streak)
 
 
 func _evo_summon() -> void:
@@ -468,16 +488,18 @@ func _update_evo(delta: float) -> void:
 	_evo_surge = maxf(0.0, _evo_surge - delta * 0.9)
 	_evo_heat = maxf(0.0, _evo_heat - delta * 0.42)
 	var streak_norm := clampf(float(_evo_streak) / 4.0, 0.0, 1.0)
+	var reactive_flex := clampf(streak_norm * 0.42 + _evo_heat * 0.32, 0.0, 0.72) if ads_w < 0.45 else 0.0
 	if action_kind == "":
 		_evo_flex_target = 0.0
-	_evo_flex = move_toward(_evo_flex, _evo_flex_target, delta * (5.0 if _evo_flex_target > _evo_flex else 2.5))
+	var target_flex := reactive_flex if action_kind == "" else maxf(_evo_flex_target, reactive_flex)
+	_evo_flex = move_toward(_evo_flex, target_flex, delta * (5.2 if target_flex > _evo_flex else 2.8))
 	var kit: Node3D = w.get("evo_kit")
 	if kit != null and is_instance_valid(kit):
 		var eased := _evo_flex * _evo_flex * (3.0 - 2.0 * _evo_flex)
 		EvoKit.set_flex(kit, eased)
 		EvoKit.set_ads(kit, ads_w > 0.45)
 		EvoKit.set_flare(kit, _evo_surge)
-		var spin_rate := 1.4 + _evo_surge * 7.0 + _evo_heat * 5.0 + streak_norm * 3.5
+		var spin_rate := 1.4 + _evo_surge * 7.5 + _evo_heat * 5.0 + streak_norm * 4.5
 		EvoKit.tick(kit, delta, spin_rate, _evo_heat, streak_norm)
 	var mat: ShaderMaterial = w.get("evo_mat")
 	if mat != null:
@@ -693,6 +715,11 @@ func set_alive(on: bool) -> void:
 	if not on:
 		_evo_streak = 0
 		_evo_heat = 0.0
+		_evo_surge = 0.0
+		_evo_flex_target = 0.0
+		for w in weapons:
+			if int(w.get("evo", 0)) > 0:
+				EvoKit.set_kills(w.get("evo_kit"), int(w.get("evo_kills", 0)), false, "EVO")
 	pivot.visible = on
 	_arm_r.visible = on
 	_arm_l.visible = on and not is_melee()
@@ -884,12 +911,18 @@ func _on_event(ev: String) -> void:
 			_evo_moment(parts["mag"] as Node3D, false)
 		"evo_mag_in":
 			_evo_moment(parts["mag"] as Node3D, true)
+			_impact_pos.velocity += Vector3(0.0, 0.14, -0.05)
+			_recoil_rot.velocity += Vector3(12.0, -4.0, 6.0)
 		"evo_bolt":
 			var mz: Node3D = (w["model"]["markers"] as Dictionary).get("muzzle")
 			_evo_moment(mz, true, true)
+			_recoil_rot.velocity += Vector3(16.0, 5.0, -8.0)
 		"evo_roar":
 			_evo_surge = 1.0
-			_play_sound("evo_roar", -4.0)
+			_play_sound("evo_roar", -3.5)
+			_recoil_rot.velocity += Vector3(20.0, 0.0, -10.0)
+			if player != null and player.camera_feel != null:
+				player.camera_feel.add_recoil_kick(0.35, 0.0, -0.45)
 		_:
 			_play_sound(ev, -6.0 if ev == "cloth" else -3.0)
 

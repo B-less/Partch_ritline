@@ -284,7 +284,7 @@ static func _inspect_special(p: Dictionary) -> Dictionary:
 	}, [[0.1, "cloth"], [0.6, "bolt_back"], [1.55, "bolt_fwd"], [2.0, "cloth"]])
 
 
-## Evo Blood Strike-style showcase inspects, tailored per Evo weapon.
+## Evo Blood Strike-style Eternal showcase inspects, tailored per Evo weapon.
 static func evo_inspect(p: Dictionary, gun_id: String = "ar") -> Dictionary:
 	var lm: Vector3 = p["lh_to_mag"]
 	var lb: Vector3 = p["lh_to_bolt"]
@@ -292,132 +292,133 @@ static func evo_inspect(p: Dictionary, gun_id: String = "ar") -> Dictionary:
 	var off := Vector3(-0.08, -0.15, 0.05)
 	match gun_id:
 		"ak":
-			# Blaze Dragon: lift upright, eject & 360-flip the crystal mag, slam it home, flare wings.
-			return clip("inspect_evo", 3.6, {
+			# Blaze Dragon: dramatic tilt, mag spin-hover catch, bolt snap, dragon spirit hero flare.
+			return clip("inspect_evo", 4.3, {
 				"root": [
 					k(0.0),
-					k(0.35, Vector3(-0.02, 0.03, 0.02), Vector3(12, -14, -22), "out"),
-					k(1.45, Vector3(-0.025, 0.04, 0.02), Vector3(14, -12, -24)),
-					k(1.62, Vector3(-0.02, 0.025, 0.025), Vector3(18, -10, -28), "out"),
-					k(2.05, Vector3(-0.085, 0.05, 0.06), Vector3(10, 44, 32), "inout"),
-					k(2.95, Vector3(-0.088, 0.054, 0.06), Vector3(12, 46, 34)),
-					k(3.3, Vector3(0.004, -0.004, 0.0), Vector3(-2, -3, -3), "out"),
-					k(3.6),
+					k(0.42, Vector3(-0.024, 0.036, 0.022), Vector3(13, -15, -24), "out"),
+					k(1.58, Vector3(-0.028, 0.044, 0.024), Vector3(15, -13, -26)),
+					k(1.76, Vector3(-0.022, 0.026, 0.03), Vector3(19, -11, -30), "out"),
+					k(2.22, Vector3(-0.095, 0.058, 0.075), Vector3(10, 48, 36), "inout"),
+					k(3.52, Vector3(-0.098, 0.062, 0.075), Vector3(12, 50, 38)),
+					k(3.92, Vector3(0.005, -0.005, 0.0), Vector3(-2.5, -3.5, -3.5), "out"),
+					k(4.3),
 				],
 				"mag": [
-					k(0.0), k(0.45),
-					k(0.68, Vector3(0.0, -0.08, 0.015), Vector3(-12, 0, 0), "out"),
-					k(0.92, Vector3(-0.01, -0.04, 0.025), Vector3(-190, 15, -18), "linear"),
-					k(1.22, Vector3(-0.01, -0.065, 0.02), Vector3(-372, 10, -10), "out"),
-					k(1.48, Vector3(0.0, -0.015, 0.004), Vector3(-360, 0, 0)),
-					k(1.58, Z, Vector3(-360, 0, 0), "out"),
-					k(3.6, Z, Vector3(-360, 0, 0)),
+					k(0.0), k(0.48),
+					k(0.72, Vector3(0.0, -0.085, 0.016), Vector3(-14, 0, 0), "out"),
+					k(1.02, Vector3(-0.012, -0.05, 0.028), Vector3(-195, 18, -22), "linear"),
+					k(1.34, Vector3(-0.01, -0.072, 0.022), Vector3(-374, 10, -10), "out"),
+					k(1.56, Vector3(0.0, -0.02, 0.005), Vector3(-360, 0, 0)),
+					k(1.68, Z, Vector3(-360, 0, 0), "out"),
+					k(4.3, Z, Vector3(-360, 0, 0)),
 				],
 				"lh": [
-					k(0.0), k(0.38, lm, Z, "out"),
-					k(0.68, lm + Vector3(0.0, -0.08, 0.015)),
-					k(0.95, lm + Vector3(-0.02, -0.1, 0.03), Vector3(-12, 18, -22)),
-					k(1.25, lm + Vector3(-0.01, -0.065, 0.02), Vector3(0, 12, -12)),
-					k(1.58, lm + Vector3(0.0, -0.005, 0.0), Z, "out"),
-					k(2.0, off, Z, "inout"),
-					k(3.0, off),
-					k(3.35, Z, Z, "out"),
-					k(3.6),
+					k(0.0), k(0.4, lm, Z, "out"),
+					k(0.72, lm + Vector3(0.0, -0.085, 0.016)),
+					k(1.04, lm + Vector3(-0.022, -0.105, 0.032), Vector3(-14, 20, -24)),
+					k(1.36, lm + Vector3(-0.01, -0.072, 0.022), Vector3(0, 12, -12)),
+					k(1.68, lm + Vector3(0.0, -0.005, 0.0), Z, "out"),
+					k(2.18, off, Z, "inout"),
+					k(3.55, off),
+					k(3.95, Z, Z, "out"),
+					k(4.3),
 				],
 			}, [
-				[0.12, "cloth"], [0.58, "mag_out"], [0.6, "evo_mag_out"],
-				[1.56, "mag_in"], [1.56, "evo_mag_in"], [1.82, "evo_summon"],
-				[2.05, "evo_roar"], [3.0, "evo_kit_close"], [3.3, "cloth"],
+				[0.14, "cloth"], [0.22, "evo_kit_open"], [0.62, "mag_out"], [0.64, "evo_mag_out"],
+				[1.66, "mag_in"], [1.66, "evo_mag_in"], [1.96, "evo_summon"],
+				[2.22, "evo_roar"], [3.55, "evo_kit_close"], [3.9, "cloth"],
 			])
 		"smg":
-			# Venom Viper: fast barrel roll, cobra hood flares wide, left hand racks bolt + roar.
-			return clip("inspect_evo", 3.4, {
+			# Venom Viper: snap flare, full 360 barrel spin-catch, crisp bolt rack, viper hood showcase.
+			return clip("inspect_evo", 4.1, {
 				"root": [
 					k(0.0),
-					k(0.24, Vector3(-0.03, 0.04, 0.0), Vector3(6, 12, 10), "out"),
-					k(0.5, Vector3(-0.04, 0.08, 0.0), Vector3(10, 18, -12)),
-					k(0.95, Vector3(-0.04, 0.085, 0.0), Vector3(10, 18, -372), "linear"),
-					k(1.18, Vector3(-0.05, 0.045, 0.02), Vector3(6, 22, -356), "out"),
-					k(1.52, Vector3(-0.02, 0.02, 0.02), Vector3(4, 16, -334), "out"),
-					k(1.88, Vector3(-0.09, 0.05, 0.07), Vector3(10, 48, -324), "inout"),
-					k(2.8, Vector3(-0.092, 0.054, 0.07), Vector3(12, 50, -322)),
-					k(3.15, Vector3(0.004, -0.004, 0.0), Vector3(-2, -3, -363), "out"),
-					k(3.4, Z, Vector3(0, 0, -360)),
+					k(0.26, Vector3(-0.032, 0.045, 0.0), Vector3(7, 13, 12), "out"),
+					k(0.55, Vector3(-0.042, 0.085, 0.0), Vector3(11, 18, -14)),
+					k(1.08, Vector3(-0.042, 0.09, 0.0), Vector3(11, 18, -376), "linear"),
+					k(1.3, Vector3(-0.052, 0.048, 0.022), Vector3(7, 24, -356), "out"),
+					k(1.68, Vector3(-0.022, 0.022, 0.022), Vector3(5, 18, -334), "out"),
+					k(2.1, Vector3(-0.098, 0.056, 0.075), Vector3(11, 50, -322), "inout"),
+					k(3.4, Vector3(-0.10, 0.06, 0.075), Vector3(13, 52, -320)),
+					k(3.8, Vector3(0.005, -0.005, 0.0), Vector3(-2.5, -3.5, -363.5), "out"),
+					k(4.1, Z, Vector3(0, 0, -360)),
 				],
 				"lh": [
-					k(0.0), k(0.22, off), k(1.18, off),
-					k(1.42, lb, Z, "out"), k(1.56, lb + pull, Z, "out"), k(1.66, lb),
-					k(1.95, off, Z, "out"), k(2.8, off), k(3.15, Z, Z, "out"), k(3.4),
+					k(0.0), k(0.24, off), k(1.3, off),
+					k(1.56, lb, Z, "out"), k(1.72, lb + pull, Z, "out"), k(1.84, lb),
+					k(2.18, off, Z, "out"), k(3.4, off), k(3.8, Z, Z, "out"), k(4.1),
 				],
-				"bolt": [k(0.0), k(1.42), k(1.56, pull, Z, "out"), k(1.64, Z, Z, "in"), k(3.4)],
+				"bolt": [k(0.0), k(1.56), k(1.72, pull, Z, "out"), k(1.82, Z, Z, "in"), k(4.1)],
 			}, [
-				[0.18, "evo_kit_open"], [0.5, "spin"], [1.18, "rattle"],
-				[1.48, "bolt_back"], [1.62, "bolt_fwd"], [1.62, "evo_bolt"],
-				[1.72, "evo_summon"], [1.92, "evo_roar"], [2.88, "evo_kit_close"], [3.15, "cloth"],
+				[0.18, "evo_kit_open"], [0.55, "spin"], [1.26, "rattle"],
+				[1.64, "bolt_back"], [1.78, "bolt_fwd"], [1.78, "evo_bolt"],
+				[1.92, "evo_summon"], [2.14, "evo_roar"], [3.45, "evo_kit_close"], [3.78, "cloth"],
 			])
 		"sniper":
-			# Frost Phoenix: tilt receiver, pull bolt back to showcase crystal core, spread phoenix wings, slam bolt shut.
+			# Frost Phoenix: tilt receiver, rack bolt wide to reveal cryogenic core, spread wings, slam shut.
 			var rb: Vector3 = p.get("rh_to_bolt", Vector3(0.03, 0.06, -0.04))
-			var spull := pull * 1.35
-			return clip("inspect_evo", 3.8, {
+			var spull := pull * 1.4
+			return clip("inspect_evo", 4.5, {
 				"root": [
 					k(0.0),
-					k(0.4, Vector3(-0.06, 0.03, 0.04), Vector3(8, 28, 24), "out"),
-					k(1.1, Vector3(-0.07, 0.04, 0.05), Vector3(10, 36, 32)),
-					k(2.75, Vector3(-0.085, 0.05, 0.065), Vector3(12, 44, 36)),
-					k(3.1, Vector3(-0.05, 0.03, 0.04), Vector3(6, 20, 18), "out"),
-					k(3.45, Vector3(0.004, -0.004, 0.0), Vector3(-2, -3, -3), "out"),
-					k(3.8),
+					k(0.45, Vector3(-0.065, 0.032, 0.045), Vector3(8, 30, 26), "out"),
+					k(1.22, Vector3(-0.078, 0.046, 0.055), Vector3(11, 38, 34)),
+					k(3.38, Vector3(-0.094, 0.056, 0.072), Vector3(12, 46, 38)),
+					k(3.75, Vector3(-0.05, 0.03, 0.04), Vector3(6, 20, 18), "out"),
+					k(4.12, Vector3(0.005, -0.005, 0.0), Vector3(-2.5, -3.5, -3.5), "out"),
+					k(4.5),
 				],
 				"rh": [
-					k(0.0), k(0.45),
-					k(0.65, rb, Vector3(0, 0, 35), "out"),
-					k(0.8, rb + Vector3(0, 0.01, 0), Vector3(0, 0, 62)),
-					k(1.05, rb + spull, Vector3(0, 0, 62), "out"),
-					k(2.65, rb + spull, Vector3(0, 0, 62)),
-					k(2.9, rb, Vector3(0, 0, 62), "in"),
-					k(3.08, rb, Vector3(0, 0, 20)),
-					k(3.4, Z, Z, "out"), k(3.8),
+					k(0.0), k(0.48),
+					k(0.7, rb, Vector3(0, 0, 38), "out"),
+					k(0.88, rb + Vector3(0, 0.01, 0), Vector3(0, 0, 64)),
+					k(1.16, rb + spull, Vector3(0, 0, 64), "out"),
+					k(3.28, rb + spull, Vector3(0, 0, 64)),
+					k(3.56, rb, Vector3(0, 0, 64), "in"),
+					k(3.75, rb, Vector3(0, 0, 20)),
+					k(4.1, Z, Z, "out"), k(4.5),
 				],
 				"bolt": [
-					k(0.0), k(0.8),
-					k(1.05, spull, Z, "out"),
-					k(2.65, spull),
-					k(2.9, Z, Z, "in"),
-					k(3.8),
+					k(0.0), k(0.88),
+					k(1.16, spull, Z, "out"),
+					k(3.28, spull),
+					k(3.56, Z, Z, "in"),
+					k(4.5),
 				],
 			}, [
-				[0.12, "cloth"], [0.9, "bolt_back"], [1.05, "evo_bolt"],
-				[1.25, "evo_summon"], [1.55, "evo_roar"],
-				[2.85, "bolt_fwd"], [2.9, "evo_kit_close"], [3.35, "cloth"],
+				[0.14, "cloth"], [0.96, "bolt_back"], [1.14, "evo_bolt"],
+				[1.36, "evo_summon"], [1.74, "evo_roar"],
+				[3.5, "bolt_fwd"], [3.58, "evo_kit_close"], [4.05, "cloth"],
 			])
 		_:
-			# Thunder Wolf ("ar"): crisp tilt, left hand sweeps receiver & slaps bolt handle, mane flares wide.
-			return clip("inspect_evo", 3.5, {
+			# Thunder Wolf ("ar"): flare armor mane, crisp chamber-check pause, thunder bolt slam, wolf spirit pose.
+			return clip("inspect_evo", 4.2, {
 				"root": [
 					k(0.0),
-					k(0.32, Vector3(-0.05, 0.03, 0.04), Vector3(8, 30, 26), "out"),
-					k(0.7, Vector3(-0.06, 0.035, 0.04), Vector3(6, 24, 20)),
-					k(1.05, Vector3(-0.04, 0.03, 0.03), Vector3(10, 20, -14), "out"),
-					k(1.65, Vector3(-0.095, 0.052, 0.07), Vector3(10, 48, 36), "inout"),
-					k(2.85, Vector3(-0.098, 0.055, 0.07), Vector3(12, 50, 38)),
-					k(3.22, Vector3(0.004, -0.004, 0.0), Vector3(-2, -3, -3), "out"),
-					k(3.5),
+					k(0.36, Vector3(-0.055, 0.034, 0.042), Vector3(8, 32, 28), "out"),
+					k(0.78, Vector3(-0.065, 0.04, 0.045), Vector3(6, 26, 22)),
+					k(1.22, Vector3(-0.044, 0.032, 0.032), Vector3(10, 22, -16), "out"),
+					k(1.88, Vector3(-0.098, 0.058, 0.075), Vector3(11, 50, 38), "inout"),
+					k(3.45, Vector3(-0.10, 0.062, 0.075), Vector3(13, 52, 40)),
+					k(3.86, Vector3(0.005, -0.005, 0.0), Vector3(-2.5, -3.5, -3.5), "out"),
+					k(4.2),
 				],
 				"lh": [
-					k(0.0), k(0.32, off, Z, "out"),
-					k(0.75, lb + Vector3(0, 0.01, -0.02), Z, "out"),
-					k(0.95, lb + pull, Z, "out"),
-					k(1.08, lb, Z, "in"),
-					k(1.45, off, Z, "out"),
-					k(2.85, off),
-					k(3.22, Z, Z, "out"), k(3.5),
+					k(0.0), k(0.36, off, Z, "out"),
+					k(0.82, lb + Vector3(0, 0.01, -0.02), Z, "out"),
+					k(1.02, lb + pull, Z, "out"),
+					k(1.18, lb + pull, Z),
+					k(1.32, lb, Z, "in"),
+					k(1.72, off, Z, "out"),
+					k(3.45, off),
+					k(3.86, Z, Z, "out"), k(4.2),
 				],
-				"bolt": [k(0.0), k(0.8), k(0.95, pull, Z, "out"), k(1.06, Z, Z, "in"), k(3.5)],
+				"bolt": [k(0.0), k(0.86), k(1.02, pull, Z, "out"), k(1.18, pull), k(1.3, Z, Z, "in"), k(4.2)],
 			}, [
-				[0.1, "cloth"], [0.25, "evo_kit_open"], [0.9, "bolt_back"],
-				[1.04, "bolt_fwd"], [1.05, "evo_bolt"], [1.25, "evo_summon"],
-				[1.65, "evo_roar"], [2.9, "evo_kit_close"], [3.2, "cloth"],
+				[0.12, "cloth"], [0.25, "evo_kit_open"], [0.96, "bolt_back"],
+				[1.26, "bolt_fwd"], [1.28, "evo_bolt"], [1.54, "evo_summon"],
+				[1.88, "evo_roar"], [3.48, "evo_kit_close"], [3.82, "cloth"],
 			])
 
 
